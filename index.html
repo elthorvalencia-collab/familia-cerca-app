@@ -702,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v2.2</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v2.3</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -1128,7 +1128,7 @@ window.addEventListener("resize",drawMap);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.2 · centro de cuidado y crisis ===== */
+/* ===== Familia Cerca v2.3 · centro de cuidado y crisis ===== */
 S.status=S.status||"verde";S.precision=S.precision||"colonia";S.histH=S.histH==null?168:S.histH;
 S.meets=S.meets||["Plaza de Armas, junto al kiosco","Playa Miramar, letras de Tampico","Casa de mamá"];
 S.meetSel=S.meetSel||S.meets[0];S.crisis=S.crisis||{};S.card=S.card||{};S.profile=S.profile||"Familia";
@@ -1413,7 +1413,7 @@ if(S.ojoCache)renderWX(S.ojoCache.wx,true);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.2 · todo lo pedido, sin lo de la pila ===== */
+/* ===== Familia Cerca v2.3 · todo lo pedido, sin lo de la pila ===== */
 S.pets=S.pets||[];S.bdays=S.bdays||[];S.arriveSilent=S.arriveSilent!==false;
 S.radioAuto=S.radioAuto!==false;S.abuelo=!!S.abuelo;save();
 const DEMO_COORDS={d1:[22.25,-97.87],d2:[22.19,-97.82],d3:[22.23,-97.84],d4:[22.21,-97.89]};
@@ -1581,7 +1581,7 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.2 CONECTADA · Supabase (llave pública, RLS manda) =====
+/* ===== Familia Cerca v2.3 CONECTADA · Supabase (llave pública, RLS manda) =====
    Privacidad: nadie entra sin código + aprobación del administrador;
    en pausa NO se envía ubicación nueva; última ubicación con su hora. */
 const FC_URL="https://vweddychhwlahzvaeziw.supabase.co";
@@ -1886,6 +1886,17 @@ renderAdmin=function(){_renderAdmin17();
    const {error}=await fc.from("familia_miembros").update({estado:"rechazado"}).eq("id",b.dataset.fcReject);
    if(error){toast("📴 No se pudo ahorita. Inténtalo otra vez.");return;}
    toast("🚫 No entra. Tú mandas.");await fcSyncAll();});
+  const aprobados=fcMembers.filter(m=>m.estado==="aprobado");
+  if(aprobados.length){box.innerHTML+='<h3 style="margin:16px 0 8px">✏️ Editar nombres de tu círculo</h3>'+aprobados.map(m=>
+   `<div class="member"><div class="ava" style="background:#0aa6a6">${esc(m.emoji||"💙")}</div>
+    <div class="who"><b>${esc(m.nombre)}</b><div class="small">${m.rol==="admin"?"👑 administrador":"familiar"} · conectado</div></div>
+    <button class="chip" data-fc-editname="${m.id}" data-fc-name="${esc(m.nombre)}">✏️ Editar nombre</button></div>`).join("");
+   box.querySelectorAll("[data-fc-editname]").forEach(b=>b.onclick=async()=>{
+    const nuevo=prompt("Nombre correcto para esta persona:",b.dataset.fcName);
+    if(!nuevo||!nuevo.trim())return;
+    const {error}=await fc.from("familia_miembros").update({nombre:nuevo.trim().slice(0,30)}).eq("id",b.dataset.fcEditname);
+    if(error){toast("📴 No se pudo guardar ahorita. Inténtalo otra vez.");return;}
+    toast("✏️ Nombre corregido: "+nuevo.trim());await fcSyncAll();renderAll();});}
  }};
 document.getElementById("btnNewCode").onclick=async()=>{
  if(!S.circle){toast("🏠 Primero crea tu círculo en Inicio");return;}
