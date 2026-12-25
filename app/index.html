@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#073b4c">
 <title>Familia Cerca — Tu familia, siempre cerca</title>
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#073b4c">
 <meta name="description" content="App familiar privada de Héctor Valencia: mapa familiar con permiso, SOS, radio, chat, viaje seguro y lugares seguros.">
 <style>
@@ -218,6 +218,13 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
       <button class="btn sun" data-go="menu">🧭 Menú grande</button>
       <button class="btn alt" data-go="admin">👑 Soy el administrador</button>
     </div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h2>💬 Invita a tu familia por WhatsApp</h2>
+    <p class="mut">Un solo toque: se abre WhatsApp con el enlace y tu código ya escritos. Tú eliges a quién se lo mandas. 👑 Tú eres el único administrador: ellos entran con tu código, tú los apruebas y ya usan <b>todas las funciones</b>.</p>
+    <button class="btn block" id="btnWhatsInicio" style="background:#25d366;color:#063b1e;font-size:20px;padding:18px">💬 Compartir por WhatsApp</button>
+    <button class="btn alt block" id="btnCompartirInicio" style="margin-top:10px">📤 Compartir de otra forma</button>
   </div>
 
   <div class="card">
@@ -542,11 +549,12 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
 <section class="screen" id="scr-admin">
   <div class="card" style="text-align:center">
     <h2>👑 Tú eres el administrador</h2>
-    <p class="mut">Tu círculo ya está <b>conectado</b>: comparte tu código solo con tu familia y aprueba aquí a cada quien. Nadie entra sin que tú lo apruebes.</p>
+    <p class="mut">Tu círculo ya está <b>conectado</b> y <b>tú eres el único administrador</b> 👑. Comparte tu código solo con tu familia: cada quien entra independiente con ese código, tú lo apruebas aquí y ya usa <b>todas las funciones</b> (mapa, radio, chat, SOS y más). Nadie entra sin que tú lo apruebes y nadie más puede administrar.</p>
     <div class="kv"><span>🏠 Tu círculo</span><b id="adminCircle">—</b></div>
     <div class="kv"><span>🔑 Código de invitación</span><b id="adminCode">—</b></div>
     <div class="kv"><span>🔌 Estado</span><b id="adminConnState">Conectando…</b></div>
-    <button class="btn block" id="btnCopyCode" style="margin-top:12px">📋 Copiar mi código de invitación</button>
+    <button class="btn block" id="btnWhatsAdmin" style="margin-top:12px;background:#25d366;color:#063b1e;font-size:19px;padding:16px">💬 Compartir por WhatsApp con mi código</button>
+    <button class="btn block" id="btnCopyCode" style="margin-top:10px">📋 Copiar mi código de invitación</button>
     <button class="btn alt block" id="btnNewCode" style="margin-top:10px">🔄 Cambiar el código</button>
   </div>
 
@@ -694,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v1.7</b><br>© 2026 Héctor Valencia · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v1.8</b><br>© 2026 Héctor Valencia · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -1120,7 +1128,7 @@ window.addEventListener("resize",drawMap);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v1.7 · centro de cuidado y crisis ===== */
+/* ===== Familia Cerca v1.8 · centro de cuidado y crisis ===== */
 S.status=S.status||"verde";S.precision=S.precision||"colonia";S.histH=S.histH==null?168:S.histH;
 S.meets=S.meets||["Plaza de Armas, junto al kiosco","Playa Miramar, letras de Tampico","Casa de mamá"];
 S.meetSel=S.meetSel||S.meets[0];S.crisis=S.crisis||{};S.card=S.card||{};S.profile=S.profile||"Familia";
@@ -1405,7 +1413,7 @@ if(S.ojoCache)renderWX(S.ojoCache.wx,true);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v1.7 · todo lo pedido, sin lo de la pila ===== */
+/* ===== Familia Cerca v1.8 · todo lo pedido, sin lo de la pila ===== */
 S.pets=S.pets||[];S.bdays=S.bdays||[];S.arriveSilent=S.arriveSilent!==false;
 S.radioAuto=S.radioAuto!==false;S.abuelo=!!S.abuelo;save();
 const DEMO_COORDS={d1:[22.25,-97.87],d2:[22.19,-97.82],d3:[22.23,-97.84],d4:[22.21,-97.89]};
@@ -1547,7 +1555,7 @@ $id("btnNewCode").onclick=()=>{if(!S.circle){toast("🏠 Primero crea tu círcul
  toast("🔄 Código nuevo: "+S.circle.code+" · el anterior ya no sirve");};
 $id("btnConnectLater").onclick=()=>{S.connectWish=true;save();
  toast("🔌 Anotado. Nada conectado todavía: me confirmas en el chat y lo encendemos.");};
-$id("btnBackup").onclick=()=>{const data={app:"Familia Cerca",version:"1.7",fecha:new Date().toISOString(),
+$id("btnBackup").onclick=()=>{const data={app:"Familia Cerca",version:"1.8",fecha:new Date().toISOString(),
  circle:S.circle,name:S.name,places:S.places,meets:S.meets,pets:S.pets,bdays:S.bdays,card:S.card};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
@@ -1573,7 +1581,7 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* ===== Familia Cerca v1.7 CONECTADA · Supabase (llave pública, RLS manda) =====
+/* ===== Familia Cerca v1.8 CONECTADA · Supabase (llave pública, RLS manda) =====
    Privacidad: nadie entra sin código + aprobación del administrador;
    en pausa NO se envía ubicación nueva; última ubicación con su hora. */
 const FC_URL="https://vweddychhwlahzvaeziw.supabase.co";
@@ -1913,6 +1921,34 @@ renderAll=function(){_renderAll17();
   fcApproved()?"conectado 🟢":S.remote.estado==="pendiente"?"esperando aprobación ⏳":"modo local 📴");};
 window.addEventListener("online",()=>fcInit());
 fcInit();
+</script>
+<script>
+"use strict";
+/* ===== v1.8 · compartir por WhatsApp con un toque ===== */
+const FC_LINK="https://elthorvalencia-collab.github.io/familia-cerca-app/";
+function fcInviteText(){
+  const code=(typeof S!=="undefined"&&S.circle)?S.circle.code:"";
+  const name=(typeof S!=="undefined"&&S.circle)?S.circle.name:"mi familia";
+  return "💙 Familia, les hice nuestra app *Familia Cerca* para cuidarnos: ubicación con permiso de cada quien, radio, chat y botón de emergencia.\n\n"+
+   "1) Ábranla aquí: "+FC_LINK+"\n"+
+   "2) Escriban su nombre y entren con mi código: *"+code+"*\n"+
+   "3) Yo los apruebo y ya usan todas las funciones.\n\n"+
+   "Círculo: "+name+" · Solo familia. — Héctor 👑";
+}
+function fcWhats(){
+  if(typeof S==="undefined"||!S.circle){toast("🏠 Primero crea tu círculo, socio");return;}
+  window.open("https://wa.me/?text="+encodeURIComponent(fcInviteText()),"_blank");
+}
+async function fcShare(){
+  if(typeof S==="undefined"||!S.circle){toast("🏠 Primero crea tu círculo, socio");return;}
+  const txt=fcInviteText();
+  try{if(navigator.share){await navigator.share({title:"Familia Cerca",text:txt,url:FC_LINK});return;}}catch(e){if(e.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(txt);toast("💌 Invitación copiada. Pégala donde quieras.");}
+  catch(e){prompt("Copia tu invitación:",txt);}
+}
+["btnWhatsInicio","btnWhatsAdmin"].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=fcWhats;});
+const _bc=document.getElementById("btnCompartirInicio");if(_bc)_bc.onclick=fcShare;
+const _bi=document.getElementById("btnInvite");if(_bi)_bi.onclick=fcWhats;
 </script>
 <script data-auto="on" data-sound="on" data-greeting="off" data-orientation="auto">
 /* Intro Héctor Valencia v22.4 «PELÍCULA DEL GOLFO — UN SOLO OVNI · FLUIDA, VERTICAL COMPLETA Y AUDIO LIMPIO» — © 2026 Héctor Valencia
