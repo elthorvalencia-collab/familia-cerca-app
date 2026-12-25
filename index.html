@@ -702,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v3.0</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v3.1</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -1128,7 +1128,7 @@ window.addEventListener("resize",drawMap);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v3.0 · centro de cuidado y crisis ===== */
+/* ===== Familia Cerca v3.1 · centro de cuidado y crisis ===== */
 S.status=S.status||"verde";S.precision=S.precision||"colonia";S.histH=S.histH==null?168:S.histH;
 S.meets=S.meets||["Plaza de Armas, junto al kiosco","Playa Miramar, letras de Tampico","Casa de mamá"];
 S.meetSel=S.meetSel||S.meets[0];S.crisis=S.crisis||{};S.card=S.card||{};S.profile=S.profile||"Familia";
@@ -1413,7 +1413,7 @@ if(S.ojoCache)renderWX(S.ojoCache.wx,true);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v3.0 · todo lo pedido, sin lo de la pila ===== */
+/* ===== Familia Cerca v3.1 · todo lo pedido, sin lo de la pila ===== */
 S.pets=S.pets||[];S.bdays=S.bdays||[];S.arriveSilent=S.arriveSilent!==false;
 S.radioAuto=S.radioAuto!==false;S.abuelo=!!S.abuelo;save();
 const DEMO_COORDS={d1:[22.25,-97.87],d2:[22.19,-97.82],d3:[22.23,-97.84],d4:[22.21,-97.89]};
@@ -1581,7 +1581,7 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* ===== Familia Cerca v3.0 CONECTADA · Supabase (llave pública, RLS manda) =====
+/* ===== Familia Cerca v3.1 CONECTADA · Supabase (llave pública, RLS manda) =====
    Privacidad: nadie entra sin código + aprobación del administrador;
    en pausa NO se envía ubicación nueva; última ubicación con su hora. */
 const FC_URL="https://vweddychhwlahzvaeziw.supabase.co";
@@ -2210,6 +2210,171 @@ function fcEndCall(announce){
  if(o){o.style.display="none";o.querySelector("#callVideos").innerHTML="";}
 }
 setTimeout(()=>{fcSyncPlaces();renderMembers();},2500);
+</script>
+
+<script>
+"use strict";
+/* ===== v3.1 · Respaldo/recuperación + clima fuerte ===== */
+const $31=s=>document.querySelector(s);
+async function fcSha256(txt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function fcGenRec(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";const r=new Uint8Array(12);crypto.getRandomValues(r);
+ const s=[...r].map(x=>A[x%A.length]).join("");return "FC-REC-"+s.slice(0,4)+"-"+s.slice(4,8)+"-"+s.slice(8,12);}
+function fcDownload(name,text){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+/* respaldo automático local en cada cambio (con pausa breve) */
+let _bkT=null;const _save31=save;
+save=function(){_save31();clearTimeout(_bkT);_bkT=setTimeout(()=>{try{
+ localStorage.setItem("fcAutoBackup",JSON.stringify({fecha:new Date().toISOString(),
+  circle:S.circle,name:S.name,emoji:S.emoji,share:S.share,places:S.places,meets:S.meets,
+  pets:S.pets,bdays:S.bdays,card:S.card,remote:S.remote}));}catch(e){}},1500);};
+/* --- tarjeta de respaldo en panel admin --- */
+(function(){const panel=$31("#adminPanel");if(!panel)return;
+ const card=document.createElement("div");card.className="card";
+ card.innerHTML=`<h2>💾 Mi respaldo y recuperación</h2>
+ <p class="mut">Si cambias de celular o se borra la app, con tu <b>código de recuperación</b> vuelves a ser el administrador 👑 de tu mismo círculo, sin empezar de cero.</p>
+ <button class="btn block" id="btnCrearRespaldo">💾 Crear mi respaldo</button>
+ <div id="recBox" style="display:none;margin-top:12px;background:#fff8e1;border:2px solid #ffd166;border-radius:14px;padding:14px">
+  <p class="mut" style="margin:0">Tu código de recuperación (se muestra <b>una sola vez</b>):</p>
+  <p id="recCode" style="font-size:22px;font-weight:900;letter-spacing:1px;text-align:center;margin:10px 0;word-break:break-all"></p>
+  <p class="small">⚠️ Guárdalo en un lugar seguro, como tu cartera o una libreta. <b>Nunca lo compartas</b>: quien lo tenga puede recuperar tu círculo. Si creas otro respaldo, este código deja de servir.</p>
+  <button class="btn alt block" id="btnCopyRec">📋 Copiar mi código de recuperación</button>
+  <button class="btn block" id="btnDownRec" style="margin-top:10px">⬇️ Descargar archivo de respaldo (.txt)</button>
+ </div>
+ <p class="small" id="autoBkInfo" style="margin-top:12px"></p>
+ <button class="btn alt block" id="btnDownAuto">⬇️ Descargar último respaldo automático</button>`;
+ panel.appendChild(card);
+ let lastRec="";
+ function autoInfo(){try{const b=JSON.parse(localStorage.getItem("fcAutoBackup")||"null");
+  $31("#autoBkInfo").textContent=b?("💾 Respaldo automático guardado en este celular: "+new Date(b.fecha).toLocaleString("es-MX")+" (se actualiza solo con cada cambio).")
+   :"💾 El respaldo automático se guarda solo en este celular con cada cambio.";}catch(e){}}
+ autoInfo();setInterval(autoInfo,8000);
+ $31("#btnDownAuto").onclick=()=>{const b=localStorage.getItem("fcAutoBackup");
+  if(!b){toast("💾 Todavía no hay respaldo automático; haz un cambio y se guarda solo.");return;}
+  fcDownload("familia-cerca-respaldo-automatico.json",b);toast("💾 Último respaldo automático descargado");};
+ $31("#btnCrearRespaldo").onclick=async()=>{
+  if(!fcIsAdmin()||!S.circle){toast("👑 Primero crea tu círculo como administrador.");return;}
+  if(!fcReady||!S.remote.circuloId){toast("📴 Conéctate primero (internet) para crear tu respaldo.");if(typeof fcInitRetry==="function")fcInitRetry(0);return;}
+  const code=fcGenRec();let hash;
+  try{hash=await fcSha256(code);}catch(e){toast("📴 Este navegador no pudo crear el código seguro. Prueba en Chrome actualizado.");return;}
+  const {error}=await fc.from("familia_circulos").update({recuperacion_hash:hash}).eq("id",S.remote.circuloId);
+  if(error){toast("⚠️ El servidor todavía no acepta respaldos. No se guardó ningún código; inténtalo de nuevo en unos minutos.");return;}
+  lastRec=code;$31("#recCode").textContent=code;$31("#recBox").style.display="block";
+  toast("💾 ¡Respaldo creado! Guarda tu código de recuperación en lugar seguro.");beep(990,.15,2);};
+ $31("#btnCopyRec").onclick=async()=>{try{await navigator.clipboard.writeText(lastRec);toast("📋 Código copiado. Guárdalo en lugar seguro.");}
+  catch(e){prompt("Copia tu código de recuperación:",lastRec);}};
+ $31("#btnDownRec").onclick=()=>{if(!lastRec)return;
+  fcDownload("familia-cerca-respaldo.txt",
+   "FAMILIA CERCA · RESPALDO DEL ADMINISTRADOR\nFecha: "+new Date().toLocaleString("es-MX")+
+   "\nCírculo: "+(S.circle?S.circle.name:"")+
+   "\nCódigo de invitación: "+(S.circle?S.circle.code:"")+
+   "\nCódigo de recuperación: "+lastRec+
+   "\n\n⚠️ Guarda este archivo en un lugar seguro y NUNCA lo compartas.\n"+
+   "Para recuperar: abre Familia Cerca en el celular nuevo, toca «Recuperar mi círculo»\n"+
+   "y escribe tu nombre, el código de invitación y el código de recuperación.\n");
+  toast("⬇️ Archivo de respaldo descargado. Guárdalo en lugar seguro.");};
+})();
+/* --- recuperar círculo en bienvenida --- */
+(function(){const sheet=$31("#welcomeModal .sheet");if(!sheet)return;
+ const div=document.createElement("div");
+ div.innerHTML=`<p class="small" style="text-align:center;margin:16px 0 4px">— ¿cambiaste de celular, administrador? —</p>
+ <label class="f" for="recInvite">Código de invitación de tu círculo</label>
+ <input type="text" id="recInvite" placeholder="Ej.: FC-7K2P9Q" maxlength="12" style="text-transform:uppercase">
+ <label class="f" for="recRecovery">Tu código de recuperación</label>
+ <input type="text" id="recRecovery" placeholder="FC-REC-XXXX-XXXX-XXXX" maxlength="24" style="text-transform:uppercase">
+ <button class="btn sun block" id="btnRecover" style="margin-top:12px">💾 Recuperar mi círculo</button>
+ <label class="f" for="recFile" style="margin-top:12px">O importa tu archivo de respaldo (.txt o .json)</label>
+ <input type="file" id="recFile" accept=".txt,.json,text/plain,application/json" style="width:100%;padding:12px;border:2px dashed var(--line);border-radius:14px;background:#fbfefe">
+ <p class="small">🔐 Solo quien tenga el código de recuperación puede volver como administrador. Nunca lo compartas.</p>`;
+ sheet.appendChild(div);
+ $31("#recFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const inv=(t.match(/FC-[A-Z0-9]{6}\b/)||[])[0];
+   const rec=(t.match(/FC-REC-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/)||[])[0];
+   if(inv)$31("#recInvite").value=inv;if(rec)$31("#recRecovery").value=rec;
+   try{const j=JSON.parse(t);if(j.circle&&j.circle.code)$31("#recInvite").value=j.circle.code;
+    if(j.name)$31("#wName").value=j.name;}catch(_){}
+   toast(rec?"💾 Archivo leído. Escribe tu nombre arriba y toca «Recuperar mi círculo».":"⚠️ Ese archivo no trae código de recuperación.");});};
+ $31("#btnRecover").onclick=async()=>{
+  const name=$31("#wName").value.trim();
+  const invite=$31("#recInvite").value.trim().toUpperCase();
+  const rec=$31("#recRecovery").value.trim().toUpperCase();
+  if(!name){toast("✋ Escribe tu nombre arriba primero.");$31("#wName").focus();return;}
+  if(invite.length<6||!rec.startsWith("FC-REC-")){toast("✋ Revisa los dos códigos: invitación y recuperación.");return;}
+  if(!navigator.onLine){toast("📴 Necesitas internet para recuperar tu círculo.");return;}
+  toast("💾 Recuperando tu círculo…");
+  if(!(await fcInit())){toast("📴 No se pudo conectar ahorita. Inténtalo otra vez con internet.");return;}
+  let hash;try{hash=await fcSha256(rec);}catch(e){toast("📴 Este navegador no pudo verificar el código. Prueba en Chrome actualizado.");return;}
+  const {data,error}=await fc.rpc("familia_recuperar_admin",{p_codigo:invite,p_hash:hash,p_nombre:name});
+  if(error){toast("⚠️ No se pudo recuperar: revisa los códigos o inténtalo en unos minutos.");return;}
+  const row=Array.isArray(data)?data[0]:data;
+  if(row===false||row==null){toast("🚫 Ese código de recuperación no coincide con ese círculo.");return;}
+  let cid=(row&&(row.circulo_id||row.id))||null, cname=(row&&row.nombre)||"Mi familia";
+  if(!cid){try{const q=await fc.rpc("familia_buscar_circulo",{p_codigo:invite});
+   const c=Array.isArray(q.data)?q.data[0]:q.data;if(c){cid=c.id;cname=c.nombre;}}catch(e){}}
+  S.name=name;S.circle={name:cname,code:invite,role:"Administrador"};
+  S.remote={circuloId:cid,estado:"aprobado",rol:"admin"};if(S.share==="pausa")S.share="siempre";
+  save();$31("#welcomeModal").classList.remove("on");renderAll();
+  if(cid){await fcSyncAll();fcSubscribe();fcPushLocation(true);}
+  toast("🎉 ¡Círculo recuperado! Ya eres el administrador en este celular 👑");beep(990,.16,3);buzz([80,50,80]);};
+})();
+/* --- clima fuerte para la familia --- */
+function fcWxRisk(wx){const cur=wx.current||{},day=wx.daily||{};const risks=[];let alto=false;
+ const code=cur.weather_code;
+ if([65,82,95,96,99].includes(code)){risks.push("⛈️ Tormenta o lluvia muy fuerte ahorita");alto=true;}
+ else if([63,81].includes(code))risks.push("🌧️ Lluvia fuerte ahorita");
+ if((cur.precipitation||0)>=7.6){risks.push("🌧️ Está lloviendo fuerte: "+cur.precipitation+" mm");alto=true;}
+ const gusts=Math.max(cur.wind_gusts_10m||0,(day.wind_gusts_10m_max||[])[0]||0);
+ if(gusts>=80){risks.push("💨 Rachas de viento muy fuertes: hasta "+Math.round(gusts)+" km/h");alto=true;}
+ else if(gusts>=60)risks.push("💨 Rachas de viento fuertes: hasta "+Math.round(gusts)+" km/h");
+ [0,1].forEach(i=>{const mm=(day.precipitation_sum||[])[i]||0,prob=(day.precipitation_probability_max||[])[i]||0;
+  const cuando=i===0?"hoy":"mañana";
+  if(mm>=50){risks.push("🌊 Lluvia muy fuerte "+cuando+": "+mm+" mm (riesgo de calles inundadas)");alto=true;}
+  else if(mm>=30)risks.push("🌧️ Lluvia fuerte "+cuando+": "+mm+" mm");
+  else if(mm>=10&&prob>=80)risks.push("🌧️ Lluvia casi segura "+cuando+": "+mm+" mm ("+prob+"%)");
+  const tmax=(day.temperature_2m_max||[])[i]||0;
+  if(tmax>=41){risks.push("🥵 Calor extremo "+cuando+": "+Math.round(tmax)+" °C");alto=true;}
+  else if(tmax>=38)risks.push("🥵 Mucho calor "+cuando+": "+Math.round(tmax)+" °C");});
+ if((cur.apparent_temperature||0)>=40){risks.push("🥵 Se siente a "+Math.round(cur.apparent_temperature)+" °C ahorita");alto=true;}
+ return{risks,alto};}
+let fcWxLast=null;
+function fcWxCard(wx,ts,cached){const {risks,alto}=fcWxRisk(wx);
+ let box=$31("#wxAlertHome");
+ if(!risks.length){if(box)box.remove();fcWxLast=null;return;}
+ fcWxLast={risks,alto};
+ if(!box){box=document.createElement("div");box.id="wxAlertHome";box.className="card";
+  box.style.cssText="border:3px solid #fb8500;background:#fff8ec";
+  const scr=$31("#scr-inicio");scr.insertBefore(box,scr.children[1]||null);}
+ const detalle=risks.join(" · ");
+ box.innerHTML=`<h2>🌧️ Clima fuerte en Tampico ${alto?"· riesgo alto":""}</h2>
+  ${risks.map(r=>`<p class="mut" style="margin:6px 0"><b>${r}</b></p>`).join("")}
+  <p class="small">${cached?"📦 Último clima guardado de las "+hora(ts)+" (sin internet ahorita; puede haber cambiado).":"Pronóstico actualizado a las "+hora(ts)+"."}
+  Fuente: Open-Meteo (CC BY 4.0). El aviso oficial en México es el SMN.
+  Avisamos cuando: lluvia 30 mm o más, rachas de 60 km/h o más, tormenta, o calor de 38 °C o más.</p>
+  <div class="row"><a class="btn alt" href="https://smn.conagua.gob.mx/es/pronosticos/pronosticossubmenu/pronostico-extendido-a-96-horas" target="_blank" rel="noopener">🇲🇽 Aviso oficial SMN</a>
+  <a class="btn alt" href="https://www.nhc.noaa.gov/gis/" target="_blank" rel="noopener">🌀 Huracanes NHC</a></div>
+  <button class="btn block" id="btnWxTell" style="margin-top:12px;background:#fb8500;color:#3d2400;font-size:18px;padding:15px">📣 Avisar a mi familia</button>`;
+ $31("#btnWxTell").onclick=async()=>{
+  addAlert("🌧️","Clima fuerte en Tampico",detalle+" · "+hora(Date.now()));
+  if(fcApproved()){const ok=await fcSendMessage("🌧️ Familia, clima fuerte en Tampico: "+detalle+". Cuídense y toquen «Estoy bien». (Fuente: Open-Meteo; aviso oficial: SMN)");
+   toast(ok?"📣 Tu familia ya recibió el aviso de clima":"📴 No se pudo enviar ahorita; quedó en tus avisos.");}
+  else toast("🌧️ Aviso guardado aquí. Al estar conectado se lo mandas a tu familia con este botón.");};
+ if(typeof fcNotify==="function")fcNotify("🌧️ Familia Cerca · clima fuerte",detalle);
+ /* aviso automático solo riesgo alto, máximo 1 por día por celular */
+ if(alto&&fcApproved()){const hoy=new Date().toISOString().slice(0,10);
+  if(localStorage.getItem("fcWxAutoDay")!==hoy){localStorage.setItem("fcWxAutoDay",hoy);
+   fcSendMessage("🌧️⚠️ Aviso automático de clima fuerte en Tampico: "+detalle+". Cuídense, familia. (Open-Meteo; oficial: SMN)");}}
+}
+async function fcWxCheck(){const c=(typeof ojoCoords==="function")?ojoCoords():{lat:22.216,lon:-97.85};
+ const url="https://api.open-meteo.com/v1/forecast?latitude="+c.lat.toFixed(3)+"&longitude="+c.lon.toFixed(3)+
+  "&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_gusts_10m"+
+  "&daily=temperature_2m_max,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max"+
+  "&timezone=America%2FMonterrey&forecast_days=2";
+ try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);const d=await r.json();
+  S.ojoCache={wx:d,ts:Date.now()};save();fcWxCard(d,Date.now(),false);}
+ catch(e){if(S.ojoCache&&S.ojoCache.wx)fcWxCard(S.ojoCache.wx,S.ojoCache.ts,true);}}
+setTimeout(fcWxCheck,1500);setInterval(fcWxCheck,30*60*1000);
+window.addEventListener("online",()=>setTimeout(fcWxCheck,1000));
 </script>
 </body>
 </html>
