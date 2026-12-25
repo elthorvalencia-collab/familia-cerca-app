@@ -28,4 +28,4 @@ Nada de rastreo escondido, nunca. Cada quien acepta entrar, elige si comparte y 
 2. Subir el paquete `familia-cerca-repo/` a GitHub Pages (workflow incluido).
 3. Héctor comparte el enlace y su código solo con su familia, y aprueba a cada quien.
 
-Intro oficial Héctor Valencia v22.4. © 2026 Héctor Valencia. Datos de terceros con licencia y crédito en `FUENTES.md`.
+Sin intro ni nombre precargado: cada familiar entra con su propio nombre. © 2026 Familia Cerca. Datos de terceros con licencia y crédito en `FUENTES.md`.
