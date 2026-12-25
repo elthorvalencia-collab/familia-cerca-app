@@ -702,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v3.1</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v3.2</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -1669,7 +1669,7 @@ async function fcSyncAll(){
     .eq("circulo_id",S.remote.circuloId).order("creado_en",{ascending:false}).limit(50);
    if(msgs&&msgs.length){const real=[];
     msgs.slice().reverse().forEach(m=>{fcSeenMsg.add(m.id);
-     const _t=String(m.texto||"");if(_t.startsWith("[foto]")){try{localStorage.setItem("fcFoto_"+m.de_user_id,_t.slice(6));}catch(e){}return;}if(_t.startsWith("[call]"))return;if(m.canal&&_t.startsWith("[radio]"))return;
+     const _t=String(m.texto||"");if(_t.startsWith("[foto]")){try{localStorage.setItem("fcFoto_"+m.de_user_id,_t.slice(6));}catch(e){}return;}if(_t.startsWith("[call]")||_t.startsWith("[live]"))return;if(m.canal&&_t.startsWith("[radio]"))return;
      real.push({from:m.de_user_id===fcUser.id?S.name:fcNameOf(m.de_user_id),
       text:m.texto||"",me:m.de_user_id===fcUser.id,ts:new Date(m.creado_en).getTime()});});
     if(real.length){S.chat=real.slice(-80);save();}}
@@ -2375,6 +2375,274 @@ async function fcWxCheck(){const c=(typeof ojoCoords==="function")?ojoCoords():{
  catch(e){if(S.ojoCache&&S.ojoCache.wx)fcWxCard(S.ojoCache.wx,S.ojoCache.ts,true);}}
 setTimeout(fcWxCheck,1500);setInterval(fcWxCheck,30*60*1000);
 window.addEventListener("online",()=>setTimeout(fcWxCheck,1000));
+</script>
+<script>
+"use strict";
+/* ===== v3.2 · RADIO EN VIVO (WebRTC, suena al instante con la app abierta) =====
+   Señalización [live] en familia_mensajes, separada de [call].
+   Presencia: join/leave/talking. Regla anti-glare: ofrece quien tenga
+   user_id menor (comparación de texto); el otro espera la oferta.
+   Cada sesión lleva id único: si alguien reentra, la sesión vieja se cierra. */
+const $32=s=>document.querySelector(s);
+let fcLive=null; /* {sid, stream, pcs:{uid:pc}, peers:{uid:{sid,name,talking,level}}, talking, hb, analyser...} */
+function fcLiveSignal(obj){return fcSendMessage("[live]"+JSON.stringify(obj),"Todos");}
+function fcLiveName(uid){try{return fcNameOf(uid);}catch(e){return "Familiar";}}
+
+/* --- UI: tarjeta en Radio + botón en Inicio --- */
+(function(){
+ const radio=$32("#scr-radio .card");
+ if(radio){
+  const card=document.createElement("div");card.className="card";card.id="liveCard";
+  card.style.cssText="text-align:center;border:3px solid #06d6a0";
+  card.innerHTML=`
+   <h2>📻 Radio en vivo</h2>
+   <p class="mut">Como radio de verdad: te unes al canal, <b>mantienes presionado</b> «Hablar en vivo» y tu familia te escucha <b>al instante</b>, sin esperar a que se grabe.</p>
+   <p class="small">⚠️ <b>En vivo solo con la app abierta.</b> Si está cerrada o sin internet, tu voz llega como <b>nota de voz</b> con el botón grande de arriba.</p>
+   <button class="btn block" id="btnLiveJoin" style="background:#06d6a0;color:#063b2e;font-size:20px;padding:18px">📻 Radio en vivo: unirme</button>
+   <div id="liveBox" style="display:none;margin-top:14px">
+     <p id="liveStatus" style="font-weight:900;font-size:17px;margin:6px 0">🟢 Estás en el canal en vivo</p>
+     <div id="livePeers" style="text-align:left;margin:10px 0"></div>
+     <button id="btnLiveTalk" style="width:190px;height:190px;border-radius:50%;margin:10px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 35% 28%,#37c8c8,#0aa6a6 55%,#077);color:#fff;font-size:21px;font-weight:900;box-shadow:0 18px 36px rgba(10,166,166,.4),inset 0 -10px 22px rgba(0,0,0,.2);user-select:none;-webkit-user-select:none;touch-action:none">
+       <span style="font-size:52px">🎙️</span><span id="liveTalkLabel">Hablar en vivo</span>
+       <small style="font-size:13px;font-weight:700">mantén presionado</small>
+     </button>
+     <button class="btn block" id="btnLiveListen" style="display:none;background:#ffd166;color:#5b4300;font-size:18px;padding:14px">🔊 Escuchar</button>
+     <button class="btn block" id="btnLiveLeave" style="background:#e63946;color:#fff;font-size:18px;padding:14px;margin-top:10px">🚪 Salir del canal en vivo</button>
+   </div>
+   <div id="liveAudios" style="display:none"></div>`;
+  radio.after(card);
+ }
+ /* botón en Inicio, junto a llamadas si existe */
+ const v3=$32("#v3Card");
+ if(v3){
+  const b=document.createElement("button");b.className="btn block";b.id="btnLiveHome";
+  b.style.cssText="background:#06d6a0;color:#063b2e;font-size:19px;padding:16px;margin-top:10px";
+  b.textContent="📻 Radio en vivo: unirme";
+  v3.appendChild(b);
+  b.onclick=()=>{if(typeof go==="function")go("radio");fcLiveJoin();};
+ }
+ const bj=$32("#btnLiveJoin");if(bj)bj.onclick=fcLiveJoin;
+ const bl=$32("#btnLiveLeave");if(bl)bl.onclick=()=>fcLiveLeave(true);
+ const listen=$32("#btnLiveListen");
+ if(listen)listen.onclick=()=>{document.querySelectorAll("#liveAudios audio").forEach(a=>a.play().catch(()=>{}));
+  listen.style.display="none";toast("🔊 Ya estás escuchando el canal en vivo.");};
+ /* presionar y mantener para hablar */
+ const talk=$32("#btnLiveTalk");
+ if(talk){
+  const start=e=>{e.preventDefault();fcLiveTalk(true);};
+  const stop=e=>{e.preventDefault();fcLiveTalk(false);};
+  talk.addEventListener("pointerdown",start);
+  talk.addEventListener("pointerup",stop);
+  talk.addEventListener("pointercancel",stop);
+  talk.addEventListener("pointerleave",stop);
+  talk.addEventListener("contextmenu",e=>e.preventDefault());
+ }
+ window.addEventListener("beforeunload",()=>{if(fcLive)fcLiveSignal({k:"leave",sid:fcLive.sid});});
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"&&fcLive&&fcLive.talking)fcLiveTalk(false);});
+})();
+
+function fcLiveRender(){
+ const box=$32("#liveBox"),join=$32("#btnLiveJoin"),peers=$32("#livePeers"),st=$32("#liveStatus");
+ if(!box)return;
+ if(!fcLive){box.style.display="none";if(join)join.style.display="block";return;}
+ box.style.display="block";if(join)join.style.display="none";
+ const list=Object.entries(fcLive.peers);
+ const connected=list.filter(([uid])=>{const pc=fcLive.pcs[uid];
+  return pc&&(pc.connectionState==="connected"||pc.iceConnectionState==="connected"||pc.iceConnectionState==="completed");}).length;
+ if(st)st.textContent=list.length
+  ?"🟢 En el canal: tú + "+list.length+" familiar(es)"+(connected<list.length?" · conectando…":" · conectados ✅")
+  :"🟢 Estás en el canal. Cuando tu familia se una, aparecerá aquí.";
+ if(peers){
+  let html='<div class="member"><div class="ava" style="background:#0aa6a6">🎙️</div><div class="who"><b>'+esc(S.name||"Tú")+' (tú)</b><div class="small">'
+   +(fcLive.talking?"🔴 hablando ahorita…":"en el canal · micrófono en silencio")+'</div></div></div>';
+  html+=list.map(([uid,p])=>{
+   const pc=fcLive.pcs[uid];
+   const ok=pc&&(pc.connectionState==="connected"||pc.iceConnectionState==="connected"||pc.iceConnectionState==="completed");
+   return '<div class="member"><div class="ava" style="background:'+(p.talking?"#e63946":"#118ab2")+'">'+(p.talking?"🔊":"📻")+'</div>'
+    +'<div class="who"><b>'+esc(p.name||fcLiveName(uid))+'</b><div class="small">'
+    +(p.talking?"🔴 está hablando…":ok?"en el canal · te escucha":"en el canal · conectando…")
+    +'</div></div></div>';}).join("");
+  peers.innerHTML=html;
+ }
+ const lbl=$32("#liveTalkLabel");
+ if(lbl)lbl.textContent=fcLive.talking?"Hablando… suelta para parar":"Hablar en vivo";
+ const btn=$32("#btnLiveTalk");
+ if(btn)btn.style.background=fcLive.talking
+  ?"radial-gradient(circle at 35% 28%,#ff8fa5,#ef476f 55%,#c9184a)"
+  :"radial-gradient(circle at 35% 28%,#37c8c8,#0aa6a6 55%,#077)";
+}
+
+async function fcLiveJoin(){
+ if(fcLive){toast("📻 Ya estás en el canal en vivo.");return;}
+ if(!fcApproved()){toast("📴 Primero conéctate con tu círculo (internet y aprobación) para la radio en vivo.");return;}
+ if(!navigator.mediaDevices||!window.RTCPeerConnection){
+  toast("📴 Este navegador no permite radio en vivo. Usa la nota de voz de arriba.");return;}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});}
+ catch(e){toast("🎙️ Sin permiso de micrófono. Toca «Permitir» o actívalo en ajustes del navegador.");return;}
+ stream.getAudioTracks().forEach(t=>t.enabled=false); /* silencio hasta presionar */
+ fcLive={sid:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+  stream,pcs:{},peers:{},talking:false,pendingIce:{}};
+ fcLiveRender();
+ toast("📻 Ya estás en el canal en vivo. Mantén presionado «Hablar en vivo».");
+ beep(990,.12,2);buzz(60);
+ await fcLiveSignal({k:"join",sid:fcLive.sid,name:S.name});
+ /* latido de presencia: quien entre después nos descubre */
+ fcLive.hb=setInterval(()=>{if(fcLive)fcLiveSignal({k:"here",sid:fcLive.sid,name:S.name,talking:!!fcLive.talking});},20000);
+}
+function fcLiveClosePeer(uid){
+ const pc=fcLive&&fcLive.pcs[uid];
+ if(pc){try{pc.close();}catch(e){}delete fcLive.pcs[uid];}
+ const a=document.getElementById("liveA_"+uid);if(a)a.remove();
+ if(fcLive){delete fcLive.peers[uid];delete fcLive.pendingIce[uid];}
+}
+function fcLiveLeave(announce){
+ if(!fcLive)return;
+ if(announce)fcLiveSignal({k:"leave",sid:fcLive.sid});
+ clearInterval(fcLive.hb);
+ Object.keys(fcLive.pcs).forEach(uid=>{try{fcLive.pcs[uid].close();}catch(e){}});
+ fcLive.stream.getTracks().forEach(t=>t.stop());
+ fcLive=null;
+ const aud=$32("#liveAudios");if(aud)aud.innerHTML="";
+ fcLiveRender();
+ if(announce)toast("🚪 Saliste del canal en vivo. La nota de voz sigue disponible.");
+}
+function fcLiveTalk(on){
+ if(!fcLive)return;
+ if(on===fcLive.talking)return;
+ fcLive.talking=on;
+ fcLive.stream.getAudioTracks().forEach(t=>t.enabled=on);
+ fcLiveSignal({k:"talking",sid:fcLive.sid,on:!!on,name:S.name});
+ if(on)buzz(40);
+ fcLiveRender();
+}
+function fcLivePC(uid){
+ if(fcLive.pcs[uid])return fcLive.pcs[uid];
+ const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+ fcLive.pcs[uid]=pc;
+ fcLive.stream.getTracks().forEach(t=>pc.addTrack(t,fcLive.stream));
+ pc.onicecandidate=e=>{if(e.candidate&&fcLive)fcLiveSignal({k:"ice",sid:fcLive.sid,to:uid,c:e.candidate});};
+ pc.ontrack=e=>{
+  let a=document.getElementById("liveA_"+uid);
+  if(!a){a=document.createElement("audio");a.id="liveA_"+uid;a.autoplay=true;a.playsInline=true;
+   const box=$32("#liveAudios");if(box)box.appendChild(a);}
+  a.srcObject=e.streams[0];
+  a.play().catch(()=>{const b=$32("#btnLiveListen");if(b)b.style.display="block";});
+  /* nivel de audio: marcar quién suena aunque no llegue el evento */
+  try{
+   const ctx=fcLive.actx||(fcLive.actx=new (window.AudioContext||window.webkitAudioContext)());
+   const src=ctx.createMediaStreamSource(e.streams[0]);
+   const an=ctx.createAnalyser();an.fftSize=512;src.connect(an);
+   const data=new Uint8Array(an.frequencyBinCount);
+   const peer=fcLive.peers[uid];if(peer)peer.an=an,peer.data=data;
+  }catch(err){}
+ };
+ pc.onconnectionstatechange=()=>{
+  if(["failed","disconnected"].includes(pc.connectionState)){
+   try{pc.restartIce();}catch(e){}
+   setTimeout(()=>{if(fcLive&&fcLive.pcs[uid]===pc&&pc.connectionState==="failed"){
+    fcLiveClosePeer(uid);fcLiveRender();
+    toast("📴 Se cortó la conexión en vivo con "+fcLiveName(uid)+". Puede volver a unirse al canal.");}},6000);
+  }
+  fcLiveRender();
+ };
+ pc.oniceconnectionstatechange=()=>fcLiveRender();
+ return pc;
+}
+/* medidor de nivel: resalta a quien está sonando */
+setInterval(()=>{
+ if(!fcLive)return;let changed=false;
+ Object.values(fcLive.peers).forEach(p=>{
+  if(!p.an)return;
+  p.an.getByteTimeDomainData(p.data);
+  let sum=0;for(let i=0;i<p.data.length;i++){const v=(p.data[i]-128)/128;sum+=v*v;}
+  const level=Math.sqrt(sum/p.data.length);
+  const sounding=level>0.04;
+  if(sounding&&!p.talking){p.talking=true;p.levelUntil=Date.now()+700;changed=true;}
+  else if(!sounding&&p.talking&&Date.now()>(p.levelUntil||0)&&!p.talkEvent){p.talking=false;changed=true;}
+ });
+ if(changed)fcLiveRender();
+},300);
+
+async function fcLiveOffer(uid){
+ const pc=fcLivePC(uid);
+ if(pc.signalingState!=="stable")return;
+ const off=await pc.createOffer();
+ await pc.setLocalDescription(off);
+ fcLiveSignal({k:"offer",sid:fcLive.sid,to:uid,sdp:off});
+}
+async function fcLiveSignalIn(m){
+ let d;try{d=JSON.parse(String(m.texto).slice(6));}catch(e){return;}
+ const from=m.de_user_id;
+ if(!fcLive||!fcUser||from===fcUser.id)return;
+ if(d.to&&d.to!==fcUser.id)return;
+ try{
+  if(d.k==="join"||d.k==="here"){
+   const prev=fcLive.peers[from];
+   if(prev&&prev.sid===d.sid){prev.name=d.name||prev.name;fcLiveRender();return;}
+   if(prev&&prev.sid!==d.sid)fcLiveClosePeer(from); /* sesión vieja fuera */
+   fcLive.peers[from]={sid:d.sid,name:d.name||fcLiveName(from),talking:!!d.talking,talkEvent:!!d.talking};
+   fcLiveRender();
+   if(d.k==="join"){
+    beep(1180,.1,1);toast("📻 "+(d.name||fcLiveName(from))+" se unió a la radio en vivo.");
+    /* me presento para que me descubra, y ofrece quien tenga user_id menor */
+    fcLiveSignal({k:"here",sid:fcLive.sid,name:S.name,talking:!!fcLive.talking,to:from});
+   }
+   if(String(fcUser.id)<String(from))await fcLiveOffer(from);
+   return;
+  }
+  if(d.k==="leave"){
+   if(fcLive.peers[from]&&fcLive.peers[from].sid===d.sid){
+    toast("🚪 "+fcLiveName(from)+" salió del canal en vivo.");
+    fcLiveClosePeer(from);fcLiveRender();}
+   return;
+  }
+  if(d.k==="talking"){
+   const p=fcLive.peers[from]||(fcLive.peers[from]={sid:d.sid,name:d.name||fcLiveName(from)});
+   p.talkEvent=!!d.on;p.talking=!!d.on;fcLiveRender();return;
+  }
+  if(d.k==="offer"){
+   const p=fcLive.peers[from]||(fcLive.peers[from]={sid:d.sid,name:fcLiveName(from),talking:false});
+   p.sid=d.sid;
+   const pc=fcLivePC(from);
+   if(pc.signalingState!=="stable"){ /* glare: gana el user_id menor */
+    if(String(fcUser.id)<String(from))return;
+    await pc.setLocalDescription({type:"rollback"}).catch(()=>{});
+   }
+   await pc.setRemoteDescription(d.sdp);
+   const queued=fcLive.pendingIce[from]||[];delete fcLive.pendingIce[from];
+   for(const c of queued)await pc.addIceCandidate(c).catch(()=>{});
+   const ans=await pc.createAnswer();
+   await pc.setLocalDescription(ans);
+   fcLiveSignal({k:"answer",sid:fcLive.sid,to:from,sdp:ans});
+   fcLiveRender();return;
+  }
+  if(d.k==="answer"){
+   const pc=fcLive.pcs[from];
+   if(pc&&pc.signalingState==="have-local-offer"){
+    await pc.setRemoteDescription(d.sdp);
+    const queued=fcLive.pendingIce[from]||[];delete fcLive.pendingIce[from];
+    for(const c of queued)await pc.addIceCandidate(c).catch(()=>{});
+   }
+   fcLiveRender();return;
+  }
+  if(d.k==="ice"){
+   const pc=fcLive.pcs[from];
+   if(pc&&pc.remoteDescription)await pc.addIceCandidate(d.c).catch(()=>{});
+   else (fcLive.pendingIce[from]=fcLive.pendingIce[from]||[]).push(d.c);
+   return;
+  }
+ }catch(e){/* señal incompleta: el canal sigue con los demás */}
+}
+/* interceptar [live] antes de que llegue al chat */
+const _fcOnMessage32=fcOnMessage;
+fcOnMessage=function(m){
+ const txt=String((m&&m.texto)||"");
+ if(txt.startsWith("[live]")){fcLiveSignalIn(m);return;}
+ _fcOnMessage32(m);
+};
+fcLiveRender();
 </script>
 </body>
 </html>
