@@ -702,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v1.8</b><br>© 2026 Héctor Valencia · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v1.9</b><br>© 2026 Héctor Valencia · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -1128,7 +1128,7 @@ window.addEventListener("resize",drawMap);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v1.8 · centro de cuidado y crisis ===== */
+/* ===== Familia Cerca v1.9 · centro de cuidado y crisis ===== */
 S.status=S.status||"verde";S.precision=S.precision||"colonia";S.histH=S.histH==null?168:S.histH;
 S.meets=S.meets||["Plaza de Armas, junto al kiosco","Playa Miramar, letras de Tampico","Casa de mamá"];
 S.meetSel=S.meetSel||S.meets[0];S.crisis=S.crisis||{};S.card=S.card||{};S.profile=S.profile||"Familia";
@@ -1413,7 +1413,7 @@ if(S.ojoCache)renderWX(S.ojoCache.wx,true);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v1.8 · todo lo pedido, sin lo de la pila ===== */
+/* ===== Familia Cerca v1.9 · todo lo pedido, sin lo de la pila ===== */
 S.pets=S.pets||[];S.bdays=S.bdays||[];S.arriveSilent=S.arriveSilent!==false;
 S.radioAuto=S.radioAuto!==false;S.abuelo=!!S.abuelo;save();
 const DEMO_COORDS={d1:[22.25,-97.87],d2:[22.19,-97.82],d3:[22.23,-97.84],d4:[22.21,-97.89]};
@@ -1555,7 +1555,7 @@ $id("btnNewCode").onclick=()=>{if(!S.circle){toast("🏠 Primero crea tu círcul
  toast("🔄 Código nuevo: "+S.circle.code+" · el anterior ya no sirve");};
 $id("btnConnectLater").onclick=()=>{S.connectWish=true;save();
  toast("🔌 Anotado. Nada conectado todavía: me confirmas en el chat y lo encendemos.");};
-$id("btnBackup").onclick=()=>{const data={app:"Familia Cerca",version:"1.8",fecha:new Date().toISOString(),
+$id("btnBackup").onclick=()=>{const data={app:"Familia Cerca",version:"1.9",fecha:new Date().toISOString(),
  circle:S.circle,name:S.name,places:S.places,meets:S.meets,pets:S.pets,bdays:S.bdays,card:S.card};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
@@ -1581,7 +1581,7 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* ===== Familia Cerca v1.8 CONECTADA · Supabase (llave pública, RLS manda) =====
+/* ===== Familia Cerca v1.9 CONECTADA · Supabase (llave pública, RLS manda) =====
    Privacidad: nadie entra sin código + aprobación del administrador;
    en pausa NO se envía ubicación nueva; última ubicación con su hora. */
 const FC_URL="https://vweddychhwlahzvaeziw.supabase.co";
@@ -1933,7 +1933,7 @@ function fcInviteText(){
    "1) Ábranla aquí: "+FC_LINK+"\n"+
    "2) Escriban su nombre y entren con mi código: *"+code+"*\n"+
    "3) Yo los apruebo y ya usan todas las funciones.\n\n"+
-   "Círculo: "+name+" · Solo familia. — Héctor 👑";
+   "Solo familia 💙";
 }
 function fcWhats(){
   if(typeof S==="undefined"||!S.circle){toast("🏠 Primero crea tu círculo, socio");return;}
