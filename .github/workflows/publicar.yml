@@ -1,0 +1,42 @@
+name: Publicar Familia Cerca v1.7
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar sitio
+        run: |
+          mkdir -p _site
+          for item in index.html app descarga.html manifest.webmanifest icon.svg LICENSE AUTORIA.md README.md FUENTES.md; do
+            cp -r "$item" _site/
+          done
+          ls -lh _site
+      - name: Activar GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Subir sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Desplegar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
