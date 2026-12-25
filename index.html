@@ -702,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v2.3</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v3.0</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -1128,7 +1128,7 @@ window.addEventListener("resize",drawMap);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.3 · centro de cuidado y crisis ===== */
+/* ===== Familia Cerca v3.0 · centro de cuidado y crisis ===== */
 S.status=S.status||"verde";S.precision=S.precision||"colonia";S.histH=S.histH==null?168:S.histH;
 S.meets=S.meets||["Plaza de Armas, junto al kiosco","Playa Miramar, letras de Tampico","Casa de mamá"];
 S.meetSel=S.meetSel||S.meets[0];S.crisis=S.crisis||{};S.card=S.card||{};S.profile=S.profile||"Familia";
@@ -1413,7 +1413,7 @@ if(S.ojoCache)renderWX(S.ojoCache.wx,true);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.3 · todo lo pedido, sin lo de la pila ===== */
+/* ===== Familia Cerca v3.0 · todo lo pedido, sin lo de la pila ===== */
 S.pets=S.pets||[];S.bdays=S.bdays||[];S.arriveSilent=S.arriveSilent!==false;
 S.radioAuto=S.radioAuto!==false;S.abuelo=!!S.abuelo;save();
 const DEMO_COORDS={d1:[22.25,-97.87],d2:[22.19,-97.82],d3:[22.23,-97.84],d4:[22.21,-97.89]};
@@ -1581,7 +1581,7 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.3 CONECTADA · Supabase (llave pública, RLS manda) =====
+/* ===== Familia Cerca v3.0 CONECTADA · Supabase (llave pública, RLS manda) =====
    Privacidad: nadie entra sin código + aprobación del administrador;
    en pausa NO se envía ubicación nueva; última ubicación con su hora. */
 const FC_URL="https://vweddychhwlahzvaeziw.supabase.co";
@@ -1669,7 +1669,7 @@ async function fcSyncAll(){
     .eq("circulo_id",S.remote.circuloId).order("creado_en",{ascending:false}).limit(50);
    if(msgs&&msgs.length){const real=[];
     msgs.slice().reverse().forEach(m=>{fcSeenMsg.add(m.id);
-     if(m.canal&&String(m.texto||"").startsWith("[radio]"))return;
+     const _t=String(m.texto||"");if(_t.startsWith("[foto]")){try{localStorage.setItem("fcFoto_"+m.de_user_id,_t.slice(6));}catch(e){}return;}if(_t.startsWith("[call]"))return;if(m.canal&&_t.startsWith("[radio]"))return;
      real.push({from:m.de_user_id===fcUser.id?S.name:fcNameOf(m.de_user_id),
       text:m.texto||"",me:m.de_user_id===fcUser.id,ts:new Date(m.creado_en).getTime()});});
     if(real.length){S.chat=real.slice(-80);save();}}
@@ -1962,6 +1962,254 @@ async function fcShare(){
 ["btnWhatsInicio","btnWhatsAdmin"].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=fcWhats;});
 const _bc=document.getElementById("btnCompartirInicio");if(_bc)_bc.onclick=fcShare;
 const _bi=document.getElementById("btnInvite");if(_bi)_bi.onclick=fcWhats;
+</script>
+
+<script>
+"use strict";
+/* ===== v3.0 COMPLETA: llamadas, avisos, fotos, mando admin, lugares, instalable ===== */
+const $v3=s=>document.querySelector(s);
+function fcFotoDe(uid){try{return localStorage.getItem("fcFoto_"+uid)||"";}catch(e){return "";}}
+/* --- avisos del sistema + service worker --- */
+let fcSW=null;
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{fcSW=r;}).catch(()=>{});}
+function fcNotify(title,body){try{
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ if(document.visibilityState==="visible")return;
+ const opts={body:body||"",icon:"icon.svg",badge:"icon.svg",tag:"familia-cerca",renotify:true};
+ if(fcSW&&fcSW.showNotification)fcSW.showNotification(title,opts);else new Notification(title,opts);
+}catch(e){}}
+const _fcOnAlert3=fcOnAlert;fcOnAlert=function(a){_fcOnAlert3(a);
+ if(a&&a.de_user_id!==fcUser?.id)fcNotify("💙 Familia Cerca",(a.detalle||"Aviso de tu familia"));};
+const _fcOnMessage3=fcOnMessage;fcOnMessage=function(m){
+ const txt=String(m?.texto||"");
+ if(txt.startsWith("[call]")){fcCallSignal(m);return;}
+ if(txt.startsWith("[foto]")){try{localStorage.setItem("fcFoto_"+m.de_user_id,txt.slice(6));}catch(e){}renderMembers();renderAdmin();return;}
+ _fcOnMessage3(m);
+ if(m&&m.de_user_id!==fcUser?.id)fcNotify("💬 Familia Cerca",txt.startsWith("[radio]")?"📻 Mensaje de radio de tu familia":txt.slice(0,120));};
+/* --- tarjeta llamadas + instalar + avisos en Inicio --- */
+(function(){
+ const card=document.createElement("div");card.className="card";card.id="v3Card";
+ card.innerHTML=`<h2>📞 Llamadas con tu familia</h2>
+ <p class="mut">Habla o mírense en video, aquí mismo, solo entre los aprobados de tu círculo.</p>
+ <div class="row"><button class="btn" id="btnCallAll" style="font-size:18px;padding:14px">📞 Llamar a mi familia</button>
+ <button class="btn alt" id="btnVideoAll" style="font-size:18px;padding:14px">🎥 Videollamada</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn sun" id="btnNotify">🔔 Activar avisos</button>
+ <button class="btn alt" id="btnInstall">📲 Instalar app</button></div>
+ <p class="small" id="v3Note">Los avisos suenan aunque la app esté en segundo plano. Con la app totalmente cerrada, el aviso llega al abrirla (preparado para aviso directo).</p>`;
+ const anchor=$v3("#btnWhatsInicio")?.closest(".card");
+ if(anchor)anchor.before(card);else $v3("#scr-inicio").appendChild(card);
+ $v3("#btnCallAll").onclick=()=>fcStartCall(false,null);
+ $v3("#btnVideoAll").onclick=()=>fcStartCall(true,null);
+ $v3("#btnNotify").onclick=async()=>{
+  if(!("Notification" in window)){toast("📴 Este navegador no da avisos. Prueba instalando la app.");return;}
+  const r=await Notification.requestPermission();
+  toast(r==="granted"?"🔔 Avisos activados. Te avisaremos aunque esté en segundo plano.":"🔕 Sin permiso de avisos. Puedes activarlo en ajustes del navegador.");
+  if(r==="granted"&&fcSW){try{localStorage.setItem("fcPushReady","1");}catch(e){}}};
+ let deferred=null;
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
+ $v3("#btnInstall").onclick=async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
+  toast("📲 En Android: menú ⋮ del navegador → «Instalar app». En iPhone: Safari → Compartir → «Agregar a pantalla de inicio».");};
+})();
+/* --- foto de perfil --- */
+(function(){
+ const box=$v3("#btnSaveProfile");if(!box)return;
+ const d=document.createElement("div");
+ d.innerHTML=`<label class="f" for="myFoto">Mi foto (se ve en la lista y el mapa)</label>
+ <input type="file" id="myFoto" accept="image/*">
+ <div id="myFotoPrev" style="margin:8px 0"></div>`;
+ box.before(d);
+ const prev=()=>{const f=S.foto||"";$v3("#myFotoPrev").innerHTML=f?`<img alt="Mi foto" src="${f}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`:"";};
+ prev();
+ $v3("#myFoto").onchange=e=>{const file=e.target.files[0];if(!file)return;
+  const img=new Image();img.onload=async()=>{
+   const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+   const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+   S.foto=c.toDataURL("image/jpeg",.72);save();prev();renderMembers();
+   let ok=false;
+   if(fcApproved()){try{const r=await fc.from("familia_miembros").update({foto:S.foto})
+     .eq("circulo_id",S.remote.circuloId).eq("user_id",fcUser.id);ok=!r.error;}catch(err){}}
+   if(!ok&&fcApproved())ok=await fcSendMessage("[foto]"+S.foto,"Todos");
+   toast(ok?"📸 Foto guardada y compartida con tu familia.":"📸 Foto guardada en este celular. Se comparte al conectar.");
+  };img.src=URL.createObjectURL(file);};
+})();
+/* --- lista con foto, conectado y botones de llamada --- */
+const _renderMembers3=renderMembers;
+renderMembers=function(){
+ const list=members();const box=$v3("#memberList");if(!box)return;
+ box.innerHTML=list.map(m=>{
+  const foto=m.id==="me"?(S.foto||""):fcFotoDe(m.id);
+  const real=fcMembers.find(x=>x.user_id===m.id);
+  const online=real&&real.actualizado_en&&(Date.now()-new Date(real.actualizado_en).getTime()<180000);
+  return `<div class="member"><div class="ava" style="background:${m.color};overflow:hidden">${foto?`<img alt="Foto de ${esc(m.name)}" src="${foto}" style="width:100%;height:100%;object-fit:cover">`:m.emoji}</div>
+  <div class="who"><b>${esc(m.name)}</b> ${online?"🟢":""} ${shareTag(m)}<div class="small">📍 ${esc(m.place)} · actualizado ${esc(m.updated)}</div></div>
+  ${m.id!=="me"&&!m.demo?`<button class="chip" data-call="${m.id}" aria-label="Llamar">📞</button><button class="chip" data-video="${m.id}" aria-label="Videollamada">🎥</button>`:""}
+  <button class="chip" data-route="${m.id}">🧭 Llévame</button></div>`;}).join("");
+ box.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>fcStartCall(false,b.dataset.call));
+ box.querySelectorAll("[data-video]").forEach(b=>b.onclick=()=>fcStartCall(true,b.dataset.call));
+};
+/* foto también en los pines del mapa real */
+const _renderRealMap3=typeof renderRealMap==="function"?renderRealMap:null;
+if(_renderRealMap3){renderRealMap=function(){_renderRealMap3();
+ const pins=document.querySelectorAll("#realMap .pin");const list=members();
+ pins.forEach((pin,i)=>{const m=list[i];if(!m)return;const foto=m.id==="me"?(S.foto||""):fcFotoDe(m.id);
+  if(foto)pin.innerHTML=`<img alt="" src="${foto}" style="width:34px;height:34px;border-radius:50%;object-fit:cover">`+pin.innerHTML.slice(pin.innerHTML.indexOf("<span"));});};}
+/* --- mando admin extra: emoji, sacar, conectado --- */
+const _renderAdmin3=renderAdmin;
+renderAdmin=function(){_renderAdmin3();
+ const box=document.getElementById("pendingList");
+ if(!box||!fcReady||!S.remote.circuloId||!fcIsAdmin())return;
+ const aprobados=fcMembers.filter(m=>m.estado==="aprobado");
+ if(!aprobados.length)return;
+ const d=document.createElement("div");
+ d.innerHTML="<h3 style='margin:16px 0 8px'>👑 Mando de tu círculo</h3>"+aprobados.map(m=>{
+  const online=m.actualizado_en&&(Date.now()-new Date(m.actualizado_en).getTime()<180000);
+  const foto=fcFotoDe(m.user_id);
+  return `<div class="member"><div class="ava" style="background:#073b4c;overflow:hidden">${foto?`<img alt="" src="${foto}" style="width:100%;height:100%;object-fit:cover">`:esc(m.emoji||"💙")}</div>
+  <div class="who"><b>${esc(m.nombre)}</b> ${online?"🟢 conectado ahorita":"⚪ sin conexión reciente"}<div class="small">${m.rol==="admin"?"👑 administrador":"familiar"}</div></div>
+  <button class="chip" data-fc-emoji="${m.id}">😀 Dibujito</button>
+  ${fcUser&&m.user_id!==fcUser.id?`<button class="chip" data-fc-remove="${m.id}" data-fc-rname="${esc(m.nombre)}">🚪 Sacar</button>`:""}</div>`;}).join("");
+ box.appendChild(d);
+ d.querySelectorAll("[data-fc-emoji]").forEach(b=>b.onclick=async()=>{
+  const e=prompt("Nuevo dibujito (un emoji):","💙");if(!e||!e.trim())return;
+  const r=await fc.from("familia_miembros").update({emoji:e.trim().slice(0,4)}).eq("id",b.dataset.fcEmoji);
+  toast(r.error?"📴 No se pudo ahorita.":"😀 Dibujito cambiado.");await fcSyncAll();renderAll();});
+ d.querySelectorAll("[data-fc-remove]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("¿Sacar a "+b.dataset.fcRname+" del círculo? Ya no verá a la familia."))return;
+  const r=await fc.from("familia_miembros").delete().eq("id",b.dataset.fcRemove);
+  toast(r.error?"📴 No se pudo ahorita.":"🚪 Salió del círculo. Tú mandas.");await fcSyncAll();renderAll();});
+};
+/* --- lugares seguros compartidos + aviso de llegada --- */
+let fcPlaces=[];
+async function fcSyncPlaces(){if(!fcApproved())return;
+ try{const {data}=await fc.from("familia_lugares").select("*").eq("circulo_id",S.remote.circuloId);
+  if(data){fcPlaces=data;fcRenderSharedPlaces();}}catch(e){}}
+function fcRenderSharedPlaces(){
+ let box=document.getElementById("sharedPlaces");
+ if(!box){const anchor=document.getElementById("placeList");if(!anchor)return;
+  box=document.createElement("div");box.id="sharedPlaces";anchor.after(box);}
+ box.innerHTML="<h3 style='margin:14px 0 8px'>🏠 Lugares de toda la familia</h3>"+
+  (fcPlaces.length?fcPlaces.map(p=>`<div class="member"><div class="ava" style="background:#06d6a0">🏠</div>
+   <div class="who"><b>${esc(p.nombre)}</b><div class="small">Avisa solo cuando alguien llega · radio ${p.radio_m} m</div></div>
+   <button class="chip" data-fc-delplace="${p.id}">🗑️</button></div>`).join("")
+  :'<p class="mut">Todavía no hay lugares compartidos. Agrega «Casa» estando ahí y se comparte con tu familia.</p>');
+ box.querySelectorAll("[data-fc-delplace]").forEach(b=>b.onclick=async()=>{
+  await fc.from("familia_lugares").delete().eq("id",b.dataset.fcDelplace);fcSyncPlaces();toast("🗑️ Lugar compartido borrado");});}
+const _addPlace3=document.getElementById("btnAddPlace");
+if(_addPlace3){const _orig=_addPlace3.onclick;_addPlace3.onclick=async ev=>{const before=S.places.length;_orig&&_orig.call(_addPlace3,ev);
+ const p=S.places[S.places.length-1];
+ if(p&&S.places.length>before&&p.lat!=null&&fcApproved()){
+  try{await fc.from("familia_lugares").insert({circulo_id:S.remote.circuloId,nombre:p.name,lat:p.lat,lon:p.lon,radio_m:p.radius});
+   toast("🏠 «"+p.name+"» compartido con toda tu familia.");fcSyncPlaces();}catch(e){}}}};
+setInterval(()=>{fcSyncPlaces();
+ if(!myFix||!fcApproved())return;
+ fcPlaces.forEach(p=>{const inside=distM(myFix.lat,myFix.lon,p.lat,p.lon)<=p.radio_m;
+  const key="fcArrive_"+p.id;let st={};try{st=JSON.parse(localStorage.getItem(key)||"{}");}catch(e){}
+  if(inside&&!st.inside&&Date.now()-(st.last||0)>1800000){
+   fcSendAlert("lugar","🏠 "+S.name+" llegó a "+p.nombre);
+   addAlert("🏠","Llegaste a "+p.nombre,"Aviso automático enviado a tu familia · "+hora(Date.now()));
+   st.last=Date.now();}
+  st.inside=inside;try{localStorage.setItem(key,JSON.stringify(st));}catch(e){}});},30000);
+/* --- llamadas y videollamadas (WebRTC entre aprobados) --- */
+let fcCall=null;const fcPCs={};
+function fcCallUI(){
+ let o=document.getElementById("callOverlay");
+ if(o)return o;
+ o=document.createElement("div");o.id="callOverlay";
+ o.style.cssText="position:fixed;inset:0;z-index:99999;background:#073b4c;color:#fff;display:none;flex-direction:column;align-items:center;padding:18px;gap:12px;overflow:auto";
+ o.innerHTML=`<h2 id="callTitle" style="margin:8px">📞 Llamada familiar</h2>
+ <div id="callVideos" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%"></div>
+ <video id="callLocal" autoplay muted playsinline style="width:130px;border-radius:16px;background:#000"></video>
+ <div class="row" style="justify-content:center">
+ <button class="btn sun" id="callMute">🔇 Silenciar</button>
+ <button class="btn alt" id="callCam">🎥 Cámara sí/no</button>
+ <button class="btn" id="callHang" style="background:#e63946;color:#fff;font-size:19px;padding:14px 22px">📵 Colgar</button></div>
+ <div id="callIncoming" style="display:none;text-align:center">
+ <p id="callWho" style="font-size:20px"></p>
+ <button class="btn" id="callAccept" style="background:#25d366;font-size:19px;padding:14px 22px">✅ Contestar</button>
+ <button class="btn" id="callReject" style="background:#e63946;color:#fff;font-size:19px;padding:14px 22px">🚫 No</button></div>`;
+ document.body.appendChild(o);
+ o.querySelector("#callHang").onclick=()=>fcEndCall(true);
+ o.querySelector("#callMute").onclick=e=>{if(!fcCall)return;
+  fcCall.stream.getAudioTracks().forEach(t=>t.enabled=!t.enabled);
+  e.target.textContent=fcCall.stream.getAudioTracks()[0]?.enabled?"🔇 Silenciar":"🎙️ Hablar";};
+ o.querySelector("#callCam").onclick=()=>{if(!fcCall)return;
+  fcCall.stream.getVideoTracks().forEach(t=>t.enabled=!t.enabled);};
+ return o;}
+async function fcMedia(video){
+ try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});}
+ catch(e){toast("🎙️ Sin permiso de micrófono/cámara. Actívalo en ajustes del navegador para llamar.");return null;}}
+function fcSignal(obj){return fcSendMessage("[call]"+JSON.stringify(obj),"Todos");}
+async function fcStartCall(video,target){
+ if(!fcApproved()){toast("📴 Primero conéctate con tu círculo para llamar.");return;}
+ const stream=await fcMedia(video);if(!stream)return;
+ fcCall={id:"c"+Date.now(),video,stream,host:true};
+ const o=fcCallUI();o.style.display="flex";
+ o.querySelector("#callTitle").textContent=video?"🎥 Videollamada familiar":"📞 Llamada familiar";
+ o.querySelector("#callLocal").srcObject=stream;
+ o.querySelector("#callLocal").style.display=video?"block":"none";
+ toast("📞 Llamando a tu familia…");
+ fcSignal({k:"invite",call:fcCall.id,video:!!video,to:target||null,fromName:S.name});
+}
+function fcNewPC(uid){
+ const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+ fcPCs[uid]=pc;
+ fcCall.stream.getTracks().forEach(t=>pc.addTrack(t,fcCall.stream));
+ pc.onicecandidate=e=>{if(e.candidate)fcSignal({k:"ice",call:fcCall.id,to:uid,c:e.candidate});};
+ pc.ontrack=e=>{let v=document.getElementById("callV_"+uid);
+  if(!v){v=document.createElement("video");v.id="callV_"+uid;v.autoplay=true;v.playsInline=true;
+   v.style.cssText="width:min(46vw,300px);border-radius:16px;background:#000";
+   document.getElementById("callVideos").appendChild(v);}
+  v.srcObject=e.streams[0];};
+ return pc;}
+async function fcOffer(uid){const pc=fcPCs[uid]||fcNewPC(uid);
+ const off=await pc.createOffer();await pc.setLocalDescription(off);
+ fcSignal({k:"offer",call:fcCall.id,to:uid,sdp:off});}
+async function fcCallSignal(m){
+ let d;try{d=JSON.parse(String(m.texto).slice(6));}catch(e){return;}
+ const from=m.de_user_id;
+ if(d.k==="invite"){
+  if(fcCall||(d.to&&fcUser&&d.to!==fcUser.id))return;
+  const o=fcCallUI();o.style.display="flex";
+  o.querySelector("#callTitle").textContent=d.video?"🎥 Te llaman en video":"📞 Te están llamando";
+  o.querySelector("#callWho").textContent=(d.fromName||fcNameOf(from))+" te llama 💙";
+  const inc=o.querySelector("#callIncoming");inc.style.display="block";
+  beep(880,.2,3);buzz([200,100,200]);fcNotify("📞 Familia Cerca",(d.fromName||"Tu familia")+" te está llamando");
+  o.querySelector("#callAccept").onclick=async()=>{
+   const stream=await fcMedia(d.video);if(!stream){inc.style.display="none";o.style.display="none";return;}
+   fcCall={id:d.call,video:d.video,stream,host:false};inc.style.display="none";
+   o.querySelector("#callLocal").srcObject=stream;
+   o.querySelector("#callLocal").style.display=d.video?"block":"none";
+   fcSignal({k:"ready",call:d.call,to:from});};
+  o.querySelector("#callReject").onclick=()=>{inc.style.display="none";o.style.display="none";
+   fcSignal({k:"reject",call:d.call,to:from});};
+  return;}
+ if(!fcCall||d.call!==fcCall.id)return;
+ if(d.to&&fcUser&&d.to!==fcUser.id&&d.k!=="ready")return;
+ try{
+  if(d.k==="ready"){await fcOffer(from);}
+  else if(d.k==="offer"){const pc=fcPCs[from]||fcNewPC(from);
+   await pc.setRemoteDescription(d.sdp);
+   const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+   fcSignal({k:"answer",call:fcCall.id,to:from,sdp:ans});}
+  else if(d.k==="answer"){const pc=fcPCs[from];if(pc)await pc.setRemoteDescription(d.sdp);}
+  else if(d.k==="ice"){const pc=fcPCs[from];if(pc&&d.c)await pc.addIceCandidate(d.c);}
+  else if(d.k==="hangup"||d.k==="reject"){toast("📵 La llamada terminó.");
+   if(fcPCs[from]){fcPCs[from].close();delete fcPCs[from];
+    document.getElementById("callV_"+from)?.remove();}
+   if(!Object.keys(fcPCs).length&&!fcCall.host)fcEndCall(false);}
+ }catch(e){/* señal incompleta: la llamada sigue con los demás */}
+}
+function fcEndCall(announce){
+ if(fcCall&&announce)fcSignal({k:"hangup",call:fcCall.id,to:null});
+ Object.values(fcPCs).forEach(pc=>{try{pc.close();}catch(e){}});
+ for(const k in fcPCs)delete fcPCs[k];
+ if(fcCall)fcCall.stream.getTracks().forEach(t=>t.stop());
+ fcCall=null;
+ const o=document.getElementById("callOverlay");
+ if(o){o.style.display="none";o.querySelector("#callVideos").innerHTML="";}
+}
+setTimeout(()=>{fcSyncPlaces();renderMembers();},2500);
 </script>
 </body>
 </html>

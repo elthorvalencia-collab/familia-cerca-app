@@ -21,11 +21,18 @@ a.alt{background:#118ab2}
 <div style="font-size:64px">🏠💙</div>
 <h1>Familia Cerca</h1>
 <p class="mut">Tu familia, siempre cerca y segura.<br>Solo para tu familia, con código de invitación.</p>
-<a class="btn" href="./">📱 Abrir la app (Android y computadora)</a>
+<a class="btn" href="#" id="apkBtn">⬇️ Descargar app Android (APK)</a>
+<script>document.getElementById('apkBtn').onclick=async e=>{e.preventDefault();
+const b=await (await fetch('familia-cerca.apk.b64')).text();
+const bin=atob(b.trim());const bytes=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+a.download='familia-cerca.apk';a.click();};</script>
+<a class="btn" href="./">📱 Abrir la app en el navegador</a>
 <a class="btn alt" href="app/">🍎 Abrir en iPhone</a>
 <p class="small"><b>iPhone:</b> abre el enlace en Safari, toca <b>Compartir</b> y luego <b>«Agregar a pantalla de inicio»</b>.<br>
 <b>Android:</b> abre la app en Chrome y toca <b>⋮ → Agregar a pantalla principal</b>.</p>
-<p class="small">Nadie entra sin código y sin aprobación del administrador.<br>© 2026 Héctor Valencia</p>
+<p class="small">Nadie entra sin código y sin aprobación del administrador.<br>© 2026 Familia Cerca</p>
 </div>
 </body>
 </html>

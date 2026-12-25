@@ -204,3 +204,6 @@ create policy familia_mensajes_ins on public.familia_mensajes
 -- Supabase Dashboard > Authentication > Providers (la app entra sin correo,
 -- con sesión persistente en cada celular; la seguridad la ponen código +
 -- aprobación del administrador + estas políticas RLS).
+
+-- ===== v3.0 · foto de perfil (opcional; la app también la comparte por mensaje) =====
+alter table public.familia_miembros add column if not exists foto text;
