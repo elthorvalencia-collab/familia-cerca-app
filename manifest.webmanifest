@@ -1,0 +1,15 @@
+{
+  "name": "Familia Cerca",
+  "short_name": "Familia Cerca",
+  "description": "Tu familia, siempre cerca y segura. App privada de Héctor Valencia.",
+  "lang": "es-MX",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#073b4c",
+  "theme_color": "#073b4c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
