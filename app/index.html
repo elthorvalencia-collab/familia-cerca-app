@@ -702,7 +702,7 @@ header{background:linear-gradient(135deg,#073b4c,#0a5a6e 55%,#0aa6a6)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v2.1</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v2.2</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -937,7 +937,7 @@ function drawMap(){if(!ctx)return;const W=cv.width,H=cv.height;ctx.clearRect(0,0
   if(m.share==="pausa"){ctx.font="800 15px system-ui";ctx.fillStyle="#546e7a";ctx.fillText("⏸ en pausa",x,y+66);}
   ctx.globalAlpha=1;});
  ctx.restore();
- $("#mapBadge").textContent=myFix?"📍 Tu GPS real está activo · familia de demostración":"📍 Activa tu GPS para verte de verdad";}
+ $("#mapBadge").textContent=myFix?"📍 Tu GPS real está activo":"📍 Activa tu GPS para verte de verdad";}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 $("#zoomIn").onclick=()=>{zoom=Math.min(2.4,zoom*1.25);drawMap();};
 $("#zoomOut").onclick=()=>{zoom=Math.max(.6,zoom/1.25);drawMap();};
@@ -1128,7 +1128,7 @@ window.addEventListener("resize",drawMap);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.1 · centro de cuidado y crisis ===== */
+/* ===== Familia Cerca v2.2 · centro de cuidado y crisis ===== */
 S.status=S.status||"verde";S.precision=S.precision||"colonia";S.histH=S.histH==null?168:S.histH;
 S.meets=S.meets||["Plaza de Armas, junto al kiosco","Playa Miramar, letras de Tampico","Casa de mamá"];
 S.meetSel=S.meetSel||S.meets[0];S.crisis=S.crisis||{};S.card=S.card||{};S.profile=S.profile||"Familia";
@@ -1413,7 +1413,7 @@ if(S.ojoCache)renderWX(S.ojoCache.wx,true);
 </script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.1 · todo lo pedido, sin lo de la pila ===== */
+/* ===== Familia Cerca v2.2 · todo lo pedido, sin lo de la pila ===== */
 S.pets=S.pets||[];S.bdays=S.bdays||[];S.arriveSilent=S.arriveSilent!==false;
 S.radioAuto=S.radioAuto!==false;S.abuelo=!!S.abuelo;save();
 const DEMO_COORDS={d1:[22.25,-97.87],d2:[22.19,-97.82],d3:[22.23,-97.84],d4:[22.21,-97.89]};
@@ -1581,7 +1581,7 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* ===== Familia Cerca v2.1 CONECTADA · Supabase (llave pública, RLS manda) =====
+/* ===== Familia Cerca v2.2 CONECTADA · Supabase (llave pública, RLS manda) =====
    Privacidad: nadie entra sin código + aprobación del administrador;
    en pausa NO se envía ubicación nueva; última ubicación con su hora. */
 const FC_URL="https://vweddychhwlahzvaeziw.supabase.co";
@@ -1777,7 +1777,7 @@ members=function(){
      :m.lat!=null?"Ubicación compartida"+(m.precision_m?" · ±"+Math.round(m.precision_m)+" m":"")
      :"Sin ubicación todavía",
    updated:m.actualizado_en?fcHora(m.actualizado_en):"—"}));
- return real.length?[me,...real]:[me,...DEMO.map(d=>({...d,
+ return (real.length||fcApproved())?[me,...real]:[me,...DEMO.map(d=>({...d,
    lat:(typeof DEMO_COORDS!=="undefined"&&DEMO_COORDS[d.id])?DEMO_COORDS[d.id][0]:null,
    lon:(typeof DEMO_COORDS!=="undefined"&&DEMO_COORDS[d.id])?DEMO_COORDS[d.id][1]:null}))];
 };
