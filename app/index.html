@@ -186,6 +186,15 @@ body{background:linear-gradient(180deg,#dff3f7,#f7fbfc 42%,#eef7f4)}
 @media (prefers-reduced-motion:reduce){.screen.on{animation:none}.btn{transition:none}}
 #fcAudioTest .meter{height:16px;border-radius:999px;background:#dcebee;overflow:hidden}
 #fcAudioTest .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#06d6a0,#ffd166,#ef476f);transition:width .08s linear}
+
+/* v4.2 ajuste de pantalla sin zoom */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+img,canvas,video{max-width:100%}
+.wrap{width:100%}
+.modal{padding:12px}
+.sheet{max-width:min(440px,100%);max-height:92dvh;padding:20px 18px}
+@media (max-width:420px){h1{font-size:23px}.logo{width:48px;height:48px;font-size:26px}.card{padding:14px}.sheet h2{font-size:21px}}
 </style>
 </head>
 <body>
@@ -721,7 +730,7 @@ body{background:linear-gradient(180deg,#dff3f7,#f7fbfc 42%,#eef7f4)}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v4.1</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v4.2</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
