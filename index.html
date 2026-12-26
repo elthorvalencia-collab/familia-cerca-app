@@ -205,6 +205,31 @@ img,canvas,video{max-width:100%}
 #welcomeMsg{display:none;background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;border-radius:14px;padding:12px;font-weight:800;margin-top:12px;text-align:center}
 #welcomeMsg.on{display:block}
 details.recBox{margin-top:14px}details.recBox summary{cursor:pointer;font-weight:900;text-align:center;padding:12px;min-height:44px}
+
+/* ===== v4.4 pulido final: pantalla completa, bienvenida acomodada, fluidez ===== */
+html,body{min-height:100vh;min-height:100dvh;width:100%}
+body{margin:0;padding:0 0 calc(84px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#dff3f7,#f7fbfc 42%,#eef7f4)}
+header{position:sticky;top:0;z-index:40;padding-top:calc(14px + env(safe-area-inset-top));border-radius:0 0 22px 22px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+main.wrap{padding-top:14px}
+nav{left:0;right:0;width:100%}
+/* fluidez: sin blur caro ni sombras enormes */
+.card{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 18px rgba(3,43,61,.10)}
+.hero{min-height:215px;box-shadow:0 10px 26px rgba(3,43,61,.22)}
+.btn,.bigact{box-shadow:0 5px 14px rgba(3,43,61,.16);transition:transform .1s ease}
+.screen.on{animation:fcIn .18s ease-out}
+.member .ava,.ava,.pin{box-shadow:0 4px 10px rgba(3,43,61,.18)}
+/* bienvenida: hoja centrada, una sola barra, ✕ en su esquina */
+.modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:hidden;align-items:center;justify-items:center}
+.sheet{position:relative;width:100%;max-width:min(440px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 auto}
+#welcomeModal .sheet{padding:22px 18px 18px}
+#btnWelcomeClose{position:sticky;top:0;float:right;width:44px;height:44px;min-height:44px;margin:-6px -4px 0 8px;border-radius:50%;background:#e6f4f3;color:#073b4c;border:2px solid #d7e8e6;font-size:20px;font-weight:900;line-height:1;display:grid;place-items:center;z-index:5;box-shadow:0 4px 12px rgba(3,43,61,.15)}
+#btnWelcomeClose:active{transform:scale(.94)}
+@media (prefers-color-scheme:dark){#btnWelcomeClose{background:#123a4d;color:#eaf6f8;border-color:rgba(255,255,255,.2)}body{background:linear-gradient(180deg,#04141d,#071f2b 45%,#06231f)}}
+@media (max-width:420px){.hero{min-height:190px}.hero .heroTxt b{font-size:25px}header{padding-bottom:12px}}
+@media (orientation:landscape) and (max-height:500px){.hero{min-height:150px}header{position:static}}
+body:has(.modal.on){overflow:hidden}
+.sheet{scrollbar-width:none}.sheet::-webkit-scrollbar{width:0;height:0}
 </style>
 </head>
 <body>
@@ -740,7 +765,7 @@ details.recBox{margin-top:14px}details.recBox summary{cursor:pointer;font-weight
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v4.3</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v4.4</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -757,7 +782,7 @@ details.recBox{margin-top:14px}details.recBox summary{cursor:pointer;font-weight
 
 <!-- Bienvenida / crear o unirse -->
 <div class="modal" id="welcomeModal"><div class="sheet" style="text-align:left">
-  <div class="welcomeTop"><button class="btn alt" id="btnWelcomeClose" type="button">✕ Entrar a ver la app</button></div>
+  <button id="btnWelcomeClose" type="button" aria-label="Cerrar y entrar a ver la app">✕</button>
   <div style="text-align:center"><div style="font-size:54px">🏠💙</div>
   <h2>¡Bienvenido a Familia Cerca!</h2>
   <p class="mut">La app privada para cuidar a tu familia: mapa con permiso, SOS, radio y chat.</p></div>
