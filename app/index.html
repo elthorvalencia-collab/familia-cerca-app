@@ -195,6 +195,16 @@ img,canvas,video{max-width:100%}
 .modal{padding:12px}
 .sheet{max-width:min(440px,100%);max-height:92dvh;padding:20px 18px}
 @media (max-width:420px){h1{font-size:23px}.logo{width:48px;height:48px;font-size:26px}.card{padding:14px}.sheet h2{font-size:21px}}
+/* v4.3 bienvenida nunca trabada */
+.modal{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-items:start;justify-items:center}
+.sheet{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:auto 0}
+#welcomeModal .sheet{padding-top:14px}
+.welcomeTop{position:sticky;top:-14px;background:#fff;z-index:3;padding:10px 0 6px;margin:-14px -2px 4px}
+@media (prefers-color-scheme:dark){.welcomeTop{background:#0d2a38}}
+#btnWelcomeClose{width:100%;min-height:54px;font-size:17px}
+#welcomeMsg{display:none;background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;border-radius:14px;padding:12px;font-weight:800;margin-top:12px;text-align:center}
+#welcomeMsg.on{display:block}
+details.recBox{margin-top:14px}details.recBox summary{cursor:pointer;font-weight:900;text-align:center;padding:12px;min-height:44px}
 </style>
 </head>
 <body>
@@ -730,7 +740,7 @@ img,canvas,video{max-width:100%}
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v4.2</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v4.3</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -747,6 +757,7 @@ img,canvas,video{max-width:100%}
 
 <!-- Bienvenida / crear o unirse -->
 <div class="modal" id="welcomeModal"><div class="sheet" style="text-align:left">
+  <div class="welcomeTop"><button class="btn alt" id="btnWelcomeClose" type="button">✕ Entrar a ver la app</button></div>
   <div style="text-align:center"><div style="font-size:54px">🏠💙</div>
   <h2>¡Bienvenido a Familia Cerca!</h2>
   <p class="mut">La app privada para cuidar a tu familia: mapa con permiso, SOS, radio y chat.</p></div>
@@ -760,6 +771,8 @@ img,canvas,video{max-width:100%}
   <input type="text" id="wCode" placeholder="Ej.: FC-7K2P9Q" maxlength="12" style="text-transform:uppercase">
   <button class="btn alt block" id="btnJoin" style="margin-top:12px">🔑 Unirme con mi código</button>
   <p class="small" style="margin-top:14px">🔐 Nadie entra sin código y sin aprobación. Cada quien decide si comparte su ubicación, y puede pausarla cuando quiera.</p>
+  <div id="welcomeMsg" role="status"></div>
+  <button class="btn alt block" id="btnWelcomeClose2" type="button" style="margin-top:14px">✕ Entrar a ver la app</button>
 </div></div>
 
 <!-- SOS -->
@@ -2306,7 +2319,7 @@ save=function(){_save31();clearTimeout(_bkT);_bkT=setTimeout(()=>{try{
 /* --- recuperar círculo en bienvenida --- */
 (function(){const sheet=$31("#welcomeModal .sheet");if(!sheet)return;
  const div=document.createElement("div");
- div.innerHTML=`<p class="small" style="text-align:center;margin:16px 0 4px">— ¿cambiaste de celular, administrador? —</p>
+ div.innerHTML=`<details class="recBox"><summary>💾 ¿Cambiaste de celular, administrador? Recuperar mi círculo</summary>
  <label class="f" for="recInvite">Código de invitación de tu círculo</label>
  <input type="text" id="recInvite" placeholder="Ej.: FC-7K2P9Q" maxlength="12" style="text-transform:uppercase">
  <label class="f" for="recRecovery">Tu código de recuperación</label>
@@ -2314,7 +2327,7 @@ save=function(){_save31();clearTimeout(_bkT);_bkT=setTimeout(()=>{try{
  <button class="btn sun block" id="btnRecover" style="margin-top:12px">💾 Recuperar mi círculo</button>
  <label class="f" for="recFile" style="margin-top:12px">O importa tu archivo de respaldo (.txt o .json)</label>
  <input type="file" id="recFile" accept=".txt,.json,text/plain,application/json" style="width:100%;padding:12px;border:2px dashed var(--line);border-radius:14px;background:#fbfefe">
- <p class="small">🔐 Solo quien tenga el código de recuperación puede volver como administrador. Nunca lo compartas.</p>`;
+ <p class="small">🔐 Solo quien tenga el código de recuperación puede volver como administrador. Nunca lo compartas.</p></details>`;
  sheet.appendChild(div);
  $31("#recFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{const inv=(t.match(/FC-[A-Z0-9]{6}\b/)||[])[0];
@@ -2783,6 +2796,20 @@ function fcAudioCard(){
  };
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fcAudioCard);else fcAudioCard();
+})();
+</script>
+<script>
+/* v4.3: la bienvenida nunca bloquea */
+(function(){
+ function closeWelcome(){var m=document.getElementById("welcomeModal");if(m)m.classList.remove("on");}
+ ["btnWelcomeClose","btnWelcomeClose2"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){closeWelcome();
+   try{if(typeof toast==="function"&&!(typeof S!=="undefined"&&S.circle))toast("👀 Estás viendo la app. Crea tu círculo o únete con tu código cuando quieras.");}catch(e){}});});
+ var m=document.getElementById("welcomeModal");
+ if(m)m.addEventListener("click",function(e){if(e.target===m)closeWelcome();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeWelcome();});
+ function guard(){try{if(typeof S!=="undefined"&&S.circle)closeWelcome();}catch(e){}}
+ guard();setTimeout(guard,600);setTimeout(guard,2000);
+ window.addEventListener("error",function(){guard();});
 })();
 </script>
 </body>
