@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#073b4c">
 <title>Familia Cerca — Tu familia, siempre cerca</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -272,6 +272,17 @@ input[type=text],input[type=number],select,textarea{font-size:16px!important;pad
 .wrap{max-width:760px!important;padding-left:12px!important;padding-right:12px!important}
 @media (max-width:420px){h1{font-size:25px!important}.hero{min-height:168px!important}.hero .heroTxt b{font-size:27px!important}.card{padding:14px!important}}
 @media (prefers-color-scheme:dark){body{background:linear-gradient(180deg,#073b4c 0,#073b4c 118px,#04141d 119px,#071f2b 55%,#06231f)!important}}
+
+/* ===== v4.7 pantalla completa real: sin franjas, titulo completo ===== */
+html{background:#073b4c!important;margin:0!important;padding:0!important}
+body{margin:0!important;padding-top:0!important;background:#073b4c!important;background:linear-gradient(180deg,#073b4c 0,#073b4c 150px,#dff3f7 151px,#f7fbfc 55%,#eef7f4)!important;min-height:100vh!important;min-height:100dvh!important}
+header{margin:0!important;padding-top:calc(20px + env(safe-area-inset-top))!important;padding-bottom:14px!important;background:linear-gradient(135deg,#073b4c,#0b6e7e 60%,#0aa6a6)!important}
+h1{margin:0!important;padding-top:2px!important;overflow:visible!important}
+.brand{align-items:center!important}
+nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;margin:0!important;background:#073b4c!important;border-top:1px solid rgba(255,255,255,.18)!important;padding:6px 4px calc(8px + env(safe-area-inset-bottom))!important}
+nav button{background:transparent!important;color:#cfe8ee!important}
+nav button.on{background:rgba(255,255,255,.16)!important;color:#fff!important}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(180deg,#073b4c 0,#073b4c 150px,#04141d 151px,#071f2b 55%,#06231f)!important}}
 </style>
 </head>
 <body>
@@ -807,7 +818,7 @@ input[type=text],input[type=number],select,textarea{font-size:16px!important;pad
   </div>
 
   <div class="card" style="text-align:center">
-    <p class="mut" style="margin:0"><b>Familia Cerca v4.6</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
+    <p class="mut" style="margin:0"><b>Familia Cerca v4.7</b><br>© 2026 Familia Cerca · Hecha con ayuda de IA, con cariño para la familia 💙</p>
   </div>
 </section>
 
@@ -2894,7 +2905,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }catch(e){}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fit);else fit();
  window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
- setTimeout(fit,300);setTimeout(fit,1200);
+ setTimeout(fit,300);setTimeout(fit,1200);try{window.scrollTo(0,0);}catch(e){} setTimeout(function(){try{window.scrollTo(0,0);}catch(e){}},350);
 })();
 </script>
 </body>
