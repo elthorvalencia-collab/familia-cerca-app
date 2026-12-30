@@ -14,3 +14,5 @@ Revisado el 24-dic-2026. Cada fuente se muestra en la app con crédito, hora y e
 
 Reglas: nada de llaves secretas en la app, nada de fingir satélite en vivo, nada de rastrear personas/carros/patrullas. Si una fuente cambia términos o cobra, se deja alternativa y se avisa.
 | OpenStreetMap | Calles reales del mapa familiar | Mapa vivo de la comunidad | © OpenStreetMap contributors, datos abiertos ODbL; uso ligero de teselas con crédito visible |
+| Esri World Imagery | Vista satelital del mapa familiar (v5.1) | Imagen satelital de archivo, no en vivo | Crédito visible en app: «Esri, Maxar, Earthstar Geographics»; teselas con atribución |
+| Imágenes v5.1 | Fotos fotorrealistas originales por pantalla (12) | Generadas para el proyecto 29-dic-2026 | Obra original del proyecto © 2026 Héctor Valencia; sin personas identificables |
